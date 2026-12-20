@@ -41,6 +41,8 @@ jobs:
           python-version: "3.12"
 
       - name: Collecter les classements Roblox
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}   # facultatif : alertes Discord
         run: python collector/collect.py site/data
 
       - name: Sauvegarder les données (branche data)

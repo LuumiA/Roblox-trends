@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roblox Trends — ce qui marche, ce qui chute, ce qui rapporte</title>
 <meta name="color-scheme" content="light dark">
+<meta name="description" content="Classements, tendances, opportunités et estimations de revenus des jeux Roblox, mis à jour toutes les heures.">
+<meta property="og:type" content="website"><meta property="og:title" content="Roblox Trends — ce qui marche, ce qui chute, ce qui rapporte">
+<meta property="og:description" content="Classements, tendances, opportunités et estimations de revenus des jeux Roblox, mis à jour toutes les heures.">
+<meta property="og:image" content="https://luumia.github.io/Roblox-trends/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://luumia.github.io/Roblox-trends/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('rt-theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
@@ -43,7 +48,7 @@ h1{font-size:30px;font-weight:750;letter-spacing:-.035em;line-height:1.15}
 .stat b.t{font-size:19px;line-height:1.5;margin:11px 0 5px}
 .stat span{color:var(--mut);font-size:12.5px}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
-.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}}.grid2>*,.grid3>*{min-width:0}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px;align-items:start}
 .card{background:var(--s);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
 .ch{margin-bottom:16px}
@@ -54,6 +59,7 @@ h1{font-size:30px;font-weight:750;letter-spacing:-.035em;line-height:1.15}
 .seg button.on{background:var(--s);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px var(--line)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .sbox{position:relative}.sbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+select{max-width:100%}
 input[type=text],select{background:var(--s);border:1px solid var(--line);color:var(--fg);height:38px;padding:0 13px;border-radius:10px;font:inherit;outline:none;transition:.15s}
 input[type=text]{padding-left:36px;width:260px;max-width:100%}
 input[type=text]:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
@@ -125,6 +131,7 @@ td.best{color:var(--ac);font-weight:700}
 @media(max-width:1180px){#upd{display:none}}@media(max-width:1100px){.brand b{display:none}.bar{gap:16px}}
 @media(max-width:700px){#tray{bottom:12px;max-width:calc(100% - 20px)}.sc i{display:none}}
 .prow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.prow:last-of-type{border-bottom:0}.prow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stk{display:flex;height:10px;border-radius:8px;overflow:hidden;background:var(--s3)}.stk i{display:block;height:100%}.lg{display:flex;gap:6px 18px;flex-wrap:wrap;margin:0 0 14px;color:var(--fg2);font-size:13px}
 </style>
 </head>
 <body>
@@ -273,7 +280,7 @@ function vWeek(){if(SPAN<20)return page('Résumé de la semaine','Les gagnants e
 /* ---- En difficulté ---- */
 function vFlop(){const fall=G.map(g=>({g,d:delta(g,24)})).filter(x=>x.d!=null&&x.d<=-10&&x.g.ccu>=300).sort((a,b)=>a.d-b.d).slice(0,10),
  bad=G.filter(g=>g.up+g.down>3000&&approve(g)<72).sort((a,b)=>approve(a)-approve(b)).slice(0,10).map(g=>({g})),
- out=G.filter(g=>!Object.keys(g.sorts).length).map(g=>({g,pk:peak(g)})).filter(x=>x.pk>0).map(x=>({g:x.g,d:(x.g.ccu-x.pk)/x.pk*100})).sort((a,b)=>a.d-b.d).slice(0,10),
+ out=G.filter(g=>!g.watch&&!Object.keys(g.sorts).length).map(g=>({g,pk:peak(g)})).filter(x=>x.pk>0).map(x=>({g:x.g,d:(x.g.ccu-x.pk)/x.pk*100})).sort((a,b)=>a.d-b.d).slice(0,10),
  low=G.filter(g=>g.ccu>0&&age(g)!=null&&age(g)>60&&Object.keys(g.sorts).length&&!g.sorts['top-playing-now']).sort((a,b)=>a.ccu-b.ccu).slice(0,10).map(g=>({g}));
  return page('Jeux en difficulté','Chutes de joueurs, mauvaises notes, jeux sortis des classements : ce qu’il vaut mieux éviter d’imiter.')+
  `${noteH('alert','Roblox ne publie que les classements des jeux populaires : l’outil repère donc les jeux qui <b>chutent après avoir marché</b>, pas ceux que personne ne joue.','warn')}
@@ -308,7 +315,17 @@ function vOpp(){const gs=genreStats(),tot=G.reduce((s,g)=>s+g.ccu,0);
  <div class="card">${head('cal','Jeunes ou anciens : qui domine ?','Répartition des joueurs selon l’âge des jeux. Si les jeux récents pèsent lourd, le marché est ouvert aux nouveaux.')}
  ${bk.map(b=>`<div class="bars"><div class="b" style="grid-template-columns:130px 1fr 52px"><span>${b.l}</span><div class="t"><i style="width:${b.c/tot*100}%"></i></div><span class="val">${Math.round(b.c/tot*100)} %</span></div></div>`).join('')}
  <div class="foot">Part des joueurs suivis. ${Math.round(bk[0].n/nn*100+bk[1].n/nn*100)} % des jeux du top ont moins de 3 mois.</div></div></div>
+ ${ageCard()}
  <div class="card" style="margin-top:20px">${head('exit','Feux de paille','Jeux récents qui sont sortis des classements : combien de temps ont-ils tenu ?')}${list(life,x=>`<div class="val">≈ ${Math.max(1,Math.round(x.life))} j<small>sorti ${agoD(x.gone)}</small></div>`,'Aucun pour l’instant : les jeux sortis des classements apparaîtront ici au fil des jours.')}</div>`}
+const MAT=[['minimal','Tout public','var(--c3)'],['mild','9 ans et +','var(--c1)'],['moderate','13 ans et +','var(--c2)'],['restricted','17 ans et +','var(--dn)']],matL=m=>(MAT.find(x=>x[0]==m)||[0,'—'])[1];
+function ageCard(){const tot={},gen={};G.forEach(g=>{if(!g.mat)return;tot[g.mat]=(tot[g.mat]||0)+g.ccu;const o=gen[g.genre]=gen[g.genre]||{n:0};o[g.mat]=(o[g.mat]||0)+g.ccu;o.n+=g.ccu});
+ const T=Object.values(tot).reduce((a,b)=>a+b,0),h=head('users','Quelle tranche d’âge joue le plus ?','Roblox ne publie pas l’âge réel des joueurs. Voici la répartition des joueurs selon la <b>classification d’âge des jeux</b> auxquels ils jouent (définie par Roblox pour chaque jeu).');
+ if(!T)return `<div class="card" style="margin-top:20px">${h}<div class="empty">Disponible après le prochain relevé de données.</div></div>`;
+ const stk=(o,t)=>`<div class="stk">${MAT.map(m=>o[m[0]]?`<i style="width:${o[m[0]]/t*100}%;background:${m[2]}" title="${m[1]} : ${Math.round(o[m[0]]/t*100)} %"></i>`:'').join('')}</div>`;
+ const gl=Object.entries(gen).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
+ return `<div class="card" style="margin-top:20px">${h}<div class="lg">${MAT.filter(m=>tot[m[0]]).map(m=>`<span><span class="dot" style="background:${m[2]}"></span>${m[1]} · <b>${Math.round(tot[m[0]]/T*100)} %</b></span>`).join('')}</div>
+ <div class="bars"><div class="b" style="grid-template-columns:128px 1fr 48px"><span><b>Tous genres</b></span>${stk(tot,T)}<span></span></div>${gl.map(([k,o])=>`<div class="b" style="grid-template-columns:128px 1fr 48px"><span title="${esc(k)}">${esc(k)}</span>${stk(o,o.n)}<span class="val mut" title="Part des joueurs sur des jeux tout public">${Math.round((o.minimal||0)/o.n*100)} %</span></div>`).join('')}</div>
+ <div class="foot">La colonne de droite indique la part des joueurs sur des jeux « tout public ». Plus le jeu est classé « 13 ans et + », plus il vise des joueurs plus âgés. C’est un indice du public visé, pas l’âge réel des joueurs.</div></div>`}
 function goGenre(g){genre=g;q='';tab='rank';render();scrollTo(0,0)}
 function go(t){tab=t;render();scrollTo(0,0)}
 /* ---- Revenus ---- */
@@ -342,7 +359,7 @@ function vCmp(){const gs=cmpSet.map(id=>G.find(x=>x.id==id)).filter(Boolean);
  if(gs.length<2)return page('Comparateur','Mettez 2 ou 3 jeux côte à côte : courbes superposées et chiffres clés.')+`<div class="card"><div class="tools">${chips}${gs.length<3?pick:''}</div><div class="empty">Choisissez au moins 2 jeux ci-dessus, ou utilisez le bouton « Comparer » dans la fiche d’un jeu.</div></div>`;
  const rel=cmpMode=='rel',lines=gs.map((g,i)=>{const p=(H[g.id]||[]).filter(x=>x[1]>0);const f=p.length?p[0][1]:1;return {name:g.name,color:CC[i],unit:rel?'':' joueurs',pts:p.map(x=>[x[0],rel?x[1]/f*100:x[1]])}}).filter(l=>l.pts.length>1);
  const ch=lines.length?lineChart(lines,{fmt:rel?v=>Math.round(v):cp,min0:!rel}):null;
- const M=[['En ligne',g=>g.ccu,n0,1],['Variation 24 h',g=>delta(g,24),pc,1],['Variation 7 jours',g=>delta(g,168),pc,1],['Record (historique)',peak,n0,1],['Visites',g=>g.visits,cp,1],['Favoris',g=>g.fav,cp,1],['Avis positifs',approve,v=>v.toFixed(0)+' %',1],['Revenu estimé',g=>eurMonth(estRobux(g)),v=>cp(v)+' €/mois',1],['Âge',age,fmtAge,0],['Dernière mise à jour',g=>days(g.updated),agoD,0],['Joueurs max / serveur',g=>g.maxPlayers,n0,0],['Passes en vente',g=>g.passCount??null,n0,0],['Prix médian des passes (R$)',g=>g.passes&&g.passes.length?median(g.passes.map(p=>p[1])):null,n0,0],['Passe le plus cher (R$)',g=>g.passes&&g.passes.length?g.passes[0][1]:null,n0,0]];
+ const M=[['En ligne',g=>g.ccu,n0,1],['Variation 24 h',g=>delta(g,24),pc,1],['Variation 7 jours',g=>delta(g,168),pc,1],['Record (historique)',peak,n0,1],['Visites',g=>g.visits,cp,1],['Favoris',g=>g.fav,cp,1],['Avis positifs',approve,v=>v.toFixed(0)+' %',1],['Revenu estimé',g=>eurMonth(estRobux(g)),v=>cp(v)+' €/mois',1],['Âge du jeu',age,fmtAge,0],['Classification d’âge',g=>g.mat?MAT.findIndex(m=>m[0]==g.mat):null,i=>MAT[i][1],0],['Dernière mise à jour',g=>days(g.updated),agoD,0],['Joueurs max / serveur',g=>g.maxPlayers,n0,0],['Passes en vente',g=>g.passCount??null,n0,0],['Prix médian des passes (R$)',g=>g.passes&&g.passes.length?median(g.passes.map(p=>p[1])):null,n0,0],['Passe le plus cher (R$)',g=>g.passes&&g.passes.length?g.passes[0][1]:null,n0,0]];
  return page('Comparateur','Courbes superposées et chiffres clés. En vert-violet : la meilleure valeur.')+
  `<div class="tools">${chips}${gs.length<3?pick:''}</div>
  <div class="card" style="margin-bottom:20px">${head('bars','Évolution des joueurs',rel?'Base 100 au début de l’historique : on compare les évolutions, quelle que soit la taille du jeu.':'Nombre réel de joueurs en ligne.')}
@@ -369,9 +386,9 @@ function setChartMode(m,gid){chartMode=m;const g=G.find(x=>x.id==gid);$('#cbody'
 function openG(id){const g=G.find(x=>x.id==id);if(!g)return;lastFocus=document.activeElement;openId=id;const a=approve(g),d=delta(g,24),d7=delta(g,168),hasAp=(H[g.id]||[]).filter(x=>x.length>3&&x[2]+x[3]>0).length>1;if(!hasAp)chartMode='ccu';
  $('#box').innerHTML=`<div class="mh"><span class="ic" style="background-image:url('${esc(g.icon||'')}')"></span><div style="flex:1;min-width:0"><h3>${esc(g.name)}</h3><span class="mut">${esc(g.genre)}${g.creator?' · par <button class="lnk" data-c="'+esc(g.creator)+'" onclick="goCreator(this.dataset.c)">'+esc(g.creator)+'</button>':''}</span></div><button class="ib" id="cls" onclick="closeM()" aria-label="Fermer">${I('x')}</button></div>
  <div class="facts"><div><small>En ligne</small><b>${n0(g.ccu)}</b></div><div><small>Variation 24 h</small><b class="${cls(d)}">${pc(d)}</b></div><div><small>Variation 7 jours</small><b class="${cls(d7)}">${pc(d7)}</b></div><div><small>Record (historique)</small><b>${n0(peak(g))}</b></div>
- <div><small>Visites</small><b>${cp(g.visits)}</b></div><div><small>Favoris</small><b>${cp(g.fav)}</b></div><div><small>Avis positifs</small><b>${a==null?'—':a.toFixed(0)+' %'}</b></div><div><small>Dernière mise à jour</small><b>${agoD(days(g.updated))}</b></div></div>
+ <div><small>Visites</small><b>${cp(g.visits)}</b></div><div><small>Favoris</small><b>${cp(g.fav)}</b></div><div><small>Avis positifs</small><b>${a==null?'—':a.toFixed(0)+' %'}</b></div><div><small>Dernière mise à jour</small><b>${agoD(days(g.updated))}</b></div><div><small>Classification d’âge</small><b style="font-size:17px">${matL(g.mat)}</b></div><div><small>Joueurs max / serveur</small><b>${g.maxPlayers?n0(g.maxPlayers):'—'}</b></div></div>
  <div class="cwrap"><div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px 8px;gap:8px;flex-wrap:wrap"><h4 style="padding:0">Évolution dans le temps</h4>${hasAp?`<div class="seg" id="ctabs" style="margin:0"><button data-m="ccu" class="${chartMode=='ccu'?'on':''}" onclick="setChartMode('ccu','${g.id}')">Joueurs</button><button data-m="ap" class="${chartMode=='ap'?'on':''}" onclick="setChartMode('ap','${g.id}')">Avis positifs</button></div>`:''}</div><div id="cbody">${chartHTML(g)}</div></div>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px">${Object.entries(g.sorts).map(([k,v])=>`<span class="badge ac">${esc(L.sorts[k]||k)} · nº ${v}</span>`).join('')||'<span class="mut">Hors classements actuellement.</span>'}</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px">${Object.entries(g.sorts).map(([k,v])=>`<span class="badge ac">${esc(L.sorts[k]||k)} · nº ${v}</span>`).join('')||'<span class="mut">Hors classements actuellement.</span>'}${g.watch?'<span class="badge">Suivi manuel</span>':''}</div>
  ${g.passes&&g.passes.length?`<div class="cwrap" style="padding:14px 16px"><h4 style="padding:0 0 6px">Passes de jeu · ${g.passCount} en vente</h4>${g.passes.slice(0,8).map(p=>`<div class="prow"><span>${esc(p[0])}</span><b>R$ ${n0(p[1])}</b></div>`).join('')}<div class="foot" style="margin-top:8px;padding-top:10px">Prix en Robux, du plus cher au moins cher. Les achats « produits » du jeu ne sont pas listés par Roblox.</div></div>`:''}
  <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/games/${g.placeId}">Ouvrir sur Roblox ${I('ext')}</a>${starBtn(g.id,1)}
  <button class="btn g ${cmpSet.includes(g.id)?'on':''}" id="cmpb" onclick="toggleCmp('${g.id}')">${I('bars')}<span class="lb">${cmpSet.includes(g.id)?'Dans la comparaison':'Comparer'}</span></button><button class="btn g" onclick="copyLink(this)">${I('link')}<span class="lb">Copier le lien</span></button></div>`;

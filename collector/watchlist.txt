@@ -1,0 +1,4 @@
+# Jeux à suivre en plus des classements Roblox (concurrents, studios à surveiller...).
+# Un jeu par ligne : soit l'adresse de sa page Roblox, soit son universeId. Le texte après # est ignoré.
+# Exemple :
+# https://www.roblox.com/games/920587237/Adopt-Me
