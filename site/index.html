@@ -36,7 +36,8 @@ input[type=text],select{background:var(--p);border:1px solid var(--line);color:v
 .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#26324a;color:#aac4ff;margin-left:6px}.tag.new{background:#15402c;color:var(--green)}
 .bars .b{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;padding:5px 0}
 .bars .t{height:12px;background:#1f2937;border-radius:6px;overflow:hidden}.bars .t i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:6px}
-table{width:100%;border-collapse:collapse}th{position:sticky;top:60px;background:var(--bg);text-align:right;color:var(--mut);font-size:12px;font-weight:700;padding:9px 8px;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.tw{overflow-x:auto}.tw th{position:static}}
+table{width:100%;border-collapse:collapse}th{position:sticky;top:63px;z-index:5;background:#10151d;text-align:right;color:var(--mut);font-size:12px;font-weight:700;padding:9px 8px;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,th.l{text-align:left}th:hover{color:var(--fg)}th.s{color:var(--blue)}
 td{padding:7px 8px;border-bottom:1px solid #1d2633;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.l{text-align:left}tr.g{cursor:pointer}tr.g:hover td{background:var(--p2)}
 .nmc{display:flex;align-items:center;gap:10px;max-width:320px}.nmc .ic{width:34px;height:34px;border-radius:8px}.nmc b{overflow:hidden;text-overflow:ellipsis}
@@ -110,7 +111,7 @@ function vRank(){const gens=['Tous',...[...new Set(G.map(g=>g.genre))].sort()];l
  const th=(k,t,c='')=>`<th class="${c} ${sk==k?'s':''}" onclick="sortBy('${k}')">${t}${sk==k?(sd<0?' ▼':' ▲'):''}</th>`;
  return `<h2>Classements</h2><p class="sub">Tous les jeux suivis. Cliquez sur un en-tête pour trier, sur un jeu pour le détail.</p>
  <div class="chips"><input type="text" id="q" placeholder="Rechercher un jeu…" value="${esc(q)}" oninput="q=this.value;renderTable()" style="width:240px"><select onchange="genre=this.value;render()">${gens.map(x=>`<option ${x==genre?'selected':''}>${esc(x)}</option>`).join('')}</select><span class="mut" id="cnt"></span></div>
- <div style="overflow-x:auto"><table><thead><tr>${th('name','Jeu','l')}${th('ccu','En ligne')}${th('d24','Δ 24 h')}<th>Tendance</th>${th('visits','Visites')}${th('fav','Favoris')}${th('ap','% positifs')}${th('age','Âge')}</tr></thead><tbody id="tb"></tbody></table></div>`}
+ <div class="tw"><table><thead><tr>${th('name','Jeu','l')}${th('ccu','En ligne')}${th('d24','Δ 24 h')}<th>Tendance</th>${th('visits','Visites')}${th('fav','Favoris')}${th('ap','% positifs')}${th('age','Âge')}</tr></thead><tbody id="tb"></tbody></table></div>`}
 function renderTable(){let l=filt().sort((a,b)=>{const x=colv[sk](a),y=colv[sk](b);return (x>y?1:x<y?-1:0)*sd});$('#cnt').textContent=l.length+' jeux';
  $('#tb').innerHTML=l.slice(0,300).map(g=>{const d=delta(g,24),a=approve(g),ag=age(g);return `<tr class="g" onclick="openG('${g.id}')"><td class="l"><div class="nmc"><span class="ic" style="background-image:url('${esc(g.icon||'')}')"></span><div><b>${esc(g.name)}</b><br><span class="mut">${esc(g.genre)}</span></div></div></td>
  <td><b>${n0(g.ccu)}</b></td><td class="${cls(d)}">${pc(d)}</td><td>${spark(g)}</td><td>${cp(g.visits)}</td><td>${cp(g.fav)}</td><td class="${a==null?'mut':a>=85?'up':a<70?'down':''}">${a==null?'—':a.toFixed(0)+' %'}</td><td class="mut">${ag==null?'—':ag<60?Math.round(ag)+' j':ag<730?Math.round(ag/30)+' mois':(ag/365).toFixed(1).replace('.',',')+' ans'}</td></tr>`}).join('')}
@@ -146,7 +147,7 @@ function vRev(){const l=G.map(g=>({g,r:estRobux(g)})).sort((a,b)=>b.r-a.r).slice
  <div class="card"><div class="sl"><label>Joueurs uniques/jour pour 1 joueur simultané : <b id="dv">${DAU}</b><input type="range" min="4" max="40" value="${DAU}" oninput="DAU=+this.value;$('#dv').textContent=DAU;updRev()"></label>
  <label>Revenu moyen par joueur actif/jour (R$) : <b id="av">${ARPU}</b><input type="range" min="1" max="80" value="${ARPU}" oninput="ARPU=+this.value;$('#av').textContent=ARPU;updRev()"></label>
  <div><small class="mut">Total estimé (tous les jeux suivis)</small><br><b id="rtot" style="font-size:22px"></b></div></div>
- <div style="overflow-x:auto"><table><thead><tr><th class="l">Jeu</th><th>En ligne (moy. 24 h)</th><th>Robux / jour</th><th>€ / mois (net)</th></tr></thead><tbody id="rb"></tbody></table></div></div>`}
+ <div class="tw"><table><thead><tr><th class="l">Jeu</th><th>En ligne (moy. 24 h)</th><th>Robux / jour</th><th>€ / mois (net)</th></tr></thead><tbody id="rb"></tbody></table></div></div>`}
 function updRev(){const l=G.map(g=>({g,r:estRobux(g)})).sort((a,b)=>b.r-a.r).slice(0,60);
  $('#rtot').textContent='≈ '+cp(eurMonth(G.reduce((s,g)=>s+estRobux(g),0)))+' € / mois';
  $('#rb').innerHTML=l.map(x=>`<tr class="g" onclick="openG('${x.g.id}')"><td class="l"><div class="nmc"><span class="ic" style="background-image:url('${esc(x.g.icon||'')}')"></span><div><b>${esc(x.g.name)}</b><br><span class="mut">${esc(x.g.genre)}</span></div></div></td><td>${n0(avg24(x.g))}</td><td><b>${cp(x.r)}</b></td><td class="up"><b>${cp(eurMonth(x.r))} €</b></td></tr>`).join('')}
