@@ -1,0 +1,63 @@
+name: Mise à jour des données et du site
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # toutes les heures (à la minute 17)
+  workflow_dispatch:        # bouton "Run workflow" manuel
+  push:
+    branches: [main]
+    paths: ["site/**", "collector/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: roblox-trends
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Les données vivent sur une branche "data" (un seul commit, remplacé à chaque fois)
+      # pour que le dépôt ne grossisse pas avec l'historique horaire.
+      - name: Récupérer les données précédentes
+        run: |
+          mkdir -p site/data
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch origin data --depth=1
+            git --work-tree=site/data checkout FETCH_HEAD -- . 2>/dev/null || true
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collecter les classements Roblox
+        run: python collector/collect.py site/data
+
+      - name: Sauvegarder les données (branche data)
+        run: |
+          rm -rf /tmp/databranch && mkdir /tmp/databranch
+          cp site/data/*.json /tmp/databranch/
+          cd /tmp/databranch
+          git init -q -b data
+          git config user.name "roblox-trends-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "données $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
