@@ -3,7 +3,7 @@
 Usage : python collect.py <dossier_data>
 Sorties dans <dossier_data> :
   latest.json   -> état actuel de tous les jeux suivis (+ série résumée)
-  history.json  -> historique compact {universeId: [[timestamp, joueurs], ...]}
+  history.json  -> historique compact {universeId: [[timestamp, joueurs, votes+, votes-], ...]}
 Aucune dépendance (bibliothèque standard uniquement).
 """
 import json
@@ -107,9 +107,9 @@ def main(out):
             continue
         ccu = int(s.get("playing", 0))
         h = history.setdefault(uid, [])
-        h.append([now, ccu])
         up = votes.get(uid, {}).get("upVotes", 0)
         down = votes.get(uid, {}).get("downVotes", 0)
+        h.append([now, ccu, up, down])   # [horodatage, joueurs, votes +, votes -]
         games[uid] = {
             "name": s.get("name") or (l or old).get("name", "?"),
             "genre": (l or {}).get("genre") or old.get("genre") or "Autre",
@@ -130,17 +130,18 @@ def main(out):
             continue
         pts = history[uid]
         keep, day_seen = [], set()
-        for ts, c in reversed(pts):
+        for p in reversed(pts):
+            ts = p[0]
             age = (now - ts) / 86400
             if age > KEEP_DAYS_MAX:
                 continue
             if age <= KEEP_DAYS_FULL:
-                keep.append([ts, c])
+                keep.append(p)
             else:
                 day = ts // 86400
                 if day not in day_seen:
                     day_seen.add(day)
-                    keep.append([ts, c])
+                    keep.append(p)
         history[uid] = keep[::-1]
 
     (out / "history.json").write_text(json.dumps(history, separators=(",", ":")), encoding="utf-8")
