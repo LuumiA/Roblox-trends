@@ -124,6 +124,7 @@ td.best{color:var(--ac);font-weight:700}
 .insight a,.foot a{color:var(--ac);font-weight:600}
 @media(max-width:1180px){#upd{display:none}}@media(max-width:1100px){.brand b{display:none}.bar{gap:16px}}
 @media(max-width:700px){#tray{bottom:12px;max-width:calc(100% - 20px)}.sc i{display:none}}
+.prow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.prow:last-of-type{border-bottom:0}.prow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow b{white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ td.best{color:var(--ac);font-weight:700}
 <div id="tray" hidden></div>
 <div id="modal" onclick="if(event.target===this)closeM()" role="dialog" aria-modal="true" aria-label="Détail du jeu"><div class="box" id="box"></div></div>
 <script>
-let L=null,H={},G=[],tab='over',sortId='top-trending',genre='Tous',q='',sk='ccu',sd=-1,DAU=12,ARPU=12,openId=null,cmpMode='rel',pgenre='Tous',cmpSet=[],favs=[],chartMode='ccu',creator='',SPAN=0;
+let L=null,H={},G=[],tab='over',sortId='top-trending',genre='Tous',q='',sk='ccu',sd=-1,DAU=12,ARPU=5,openId=null,cmpMode='rel',pgenre='Tous',cmpSet=[],favs=[],chartMode='ccu',creator='',SPAN=0;
 try{favs=JSON.parse(localStorage.getItem('rt-fav')||'[]')}catch(e){}
 const TABS=['over','rank','trend','week','flop','opp','rev','fav','cmp','creator'];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -311,15 +312,18 @@ function vOpp(){const gs=genreStats(),tot=G.reduce((s,g)=>s+g.ccu,0);
 function goGenre(g){genre=g;q='';tab='rank';render();scrollTo(0,0)}
 function go(t){tab=t;render();scrollTo(0,0)}
 /* ---- Revenus ---- */
-function vRev(){return page('Revenus estimés','Roblox ne publie pas les revenus : voici une <b style="color:var(--fg)">estimation</b> à partir du nombre de joueurs. Ajustez les hypothèses selon votre expérience.')+
- `${noteH('alert','<b>Ordre de grandeur uniquement.</b> Formule : joueurs moyens (24 h) × joueurs uniques par jour × revenu moyen par joueur. Les euros sont calculés après la commission Roblox de 30 % et le taux DevEx (≈ 0,0038 $ par Robux). Les vrais chiffres dépendent beaucoup du genre et de la monétisation.','warn')}
+const ROB_USD_YEAR=1.2e9;
+function vRev(){return page('Revenus estimés','Roblox ne publie pas les revenus : voici une <b style="color:var(--fg)">estimation prudente</b> à partir du nombre de joueurs. Ajustez les hypothèses selon votre expérience.')+
+ `${noteH('alert','<b>Ordre de grandeur uniquement.</b> Formule : joueurs moyens (24 h) × joueurs uniques par jour × revenu moyen par joueur, puis commission Roblox de 30 % et taux DevEx (≈ 0,0038 $ par Robux). Le revenu par joueur est le même pour tous les jeux alors qu’il varie énormément selon le genre et la monétisation : comptez une marge d’erreur de ÷2 à ×2, d’où la fourchette affichée.','warn')}
  <div class="card"><div class="sl"><label>Joueurs uniques par jour pour 1 joueur simultané <b id="dv">${DAU}</b><input type="range" min="4" max="40" value="${DAU}" oninput="DAU=+this.value;$('#dv').textContent=DAU;updRev()"></label>
- <label>Revenu moyen par joueur actif et par jour (R$) <b id="av">${ARPU}</b><input type="range" min="1" max="80" value="${ARPU}" oninput="ARPU=+this.value;$('#av').textContent=ARPU;updRev()"></label>
+ <label>Dépense moyenne par joueur actif et par jour (R$) <b id="av">${ARPU}</b><input type="range" min="1" max="40" value="${ARPU}" oninput="ARPU=+this.value;$('#av').textContent=ARPU;updRev()"></label>
  <div><small class="mut">Total estimé, tous les jeux suivis</small><div class="big" id="rtot"></div></div></div>
- <div class="tw st" style="max-height:640px"><table><thead><tr><th class="l">Jeu</th><th>En ligne (moy. 24 h)</th><th>Robux / jour</th><th>€ / mois (net)</th></tr></thead><tbody id="rb"></tbody></table></div></div>`}
-function updRev(){const l=G.map(g=>({g,r:estRobux(g)})).sort((a,b)=>b.r-a.r).slice(0,60);
- $('#rtot').textContent='≈ '+cp(eurMonth(G.reduce((s,g)=>s+estRobux(g),0)))+' € / mois';
- $('#rb').innerHTML=l.map(x=>`<tr class="g" ${rowA(x.g.id)}><td class="l"><div class="nmc"><span class="ic" style="background-image:url('${esc(x.g.icon||'')}')"></span><div><b>${esc(x.g.name)}</b><small>${esc(x.g.genre)}</small></div></div></td><td>${n0(avg24(x.g))}</td><td><b>${cp(x.r)}</b></td><td class="up"><b style="color:inherit">${cp(eurMonth(x.r))} €</b></td></tr>`).join('')}
+ <div id="rchk"></div>
+ <div class="tw st" style="max-height:640px"><table><thead><tr><th class="l">Jeu</th><th>En ligne (moy. 24 h)</th><th>Robux / jour</th><th>€ / mois (net) · fourchette</th></tr></thead><tbody id="rb"></tbody></table></div></div>`}
+function updRev(){const l=G.map(g=>({g,r:estRobux(g)})).sort((a,b)=>b.r-a.r).slice(0,60),tot=eurMonth(G.reduce((s,g)=>s+estRobux(g),0));
+ $('#rtot').textContent='≈ '+cp(tot)+' € / mois';const part=tot*12/.92/ROB_USD_YEAR*100;
+ $('#rchk').innerHTML=noteH(part>100?'alert':'info',`<b>Contrôle de cohérence :</b> ce total équivaut à environ <b>${Math.round(part)} %</b> de tout ce que Roblox verse aux créateurs en un an (≈ 1,2 Md $ via DevEx, ordre de grandeur publié par Roblox). Au-dessus de 100 %, l’estimation est forcément trop haute ; comme les jeux suivis ne sont qu’une partie de la plateforme, elle devrait rester nettement en dessous.`,part>100?'warn':'');
+ $('#rb').innerHTML=l.map(x=>{const e=eurMonth(x.r);return `<tr class="g" ${rowA(x.g.id)}><td class="l"><div class="nmc"><span class="ic" style="background-image:url('${esc(x.g.icon||'')}')"></span><div><b>${esc(x.g.name)}</b><small>${esc(x.g.genre)}</small></div></div></td><td>${n0(avg24(x.g))}</td><td><b>${cp(x.r)}</b></td><td class="up"><b style="color:inherit">${cp(e)} €</b> <small class="mut">${cp(e/2)} – ${cp(e*2)}</small></td></tr>`}).join('')}
 /* ---- Ma liste ---- */
 function vFav(){const l=favs.map(id=>G.find(x=>x.id==id)).filter(Boolean);
  return page('Ma liste','Les jeux que vous suivez. Ils sont gardés dans ce navigateur (rien n’est envoyé nulle part).')+
@@ -338,7 +342,7 @@ function vCmp(){const gs=cmpSet.map(id=>G.find(x=>x.id==id)).filter(Boolean);
  if(gs.length<2)return page('Comparateur','Mettez 2 ou 3 jeux côte à côte : courbes superposées et chiffres clés.')+`<div class="card"><div class="tools">${chips}${gs.length<3?pick:''}</div><div class="empty">Choisissez au moins 2 jeux ci-dessus, ou utilisez le bouton « Comparer » dans la fiche d’un jeu.</div></div>`;
  const rel=cmpMode=='rel',lines=gs.map((g,i)=>{const p=(H[g.id]||[]).filter(x=>x[1]>0);const f=p.length?p[0][1]:1;return {name:g.name,color:CC[i],unit:rel?'':' joueurs',pts:p.map(x=>[x[0],rel?x[1]/f*100:x[1]])}}).filter(l=>l.pts.length>1);
  const ch=lines.length?lineChart(lines,{fmt:rel?v=>Math.round(v):cp,min0:!rel}):null;
- const M=[['En ligne',g=>g.ccu,n0,1],['Variation 24 h',g=>delta(g,24),pc,1],['Variation 7 jours',g=>delta(g,168),pc,1],['Record (historique)',peak,n0,1],['Visites',g=>g.visits,cp,1],['Favoris',g=>g.fav,cp,1],['Avis positifs',approve,v=>v.toFixed(0)+' %',1],['Revenu estimé',g=>eurMonth(estRobux(g)),v=>cp(v)+' €/mois',1],['Âge',age,fmtAge,0],['Dernière mise à jour',g=>days(g.updated),agoD,0],['Joueurs max / serveur',g=>g.maxPlayers,n0,0]];
+ const M=[['En ligne',g=>g.ccu,n0,1],['Variation 24 h',g=>delta(g,24),pc,1],['Variation 7 jours',g=>delta(g,168),pc,1],['Record (historique)',peak,n0,1],['Visites',g=>g.visits,cp,1],['Favoris',g=>g.fav,cp,1],['Avis positifs',approve,v=>v.toFixed(0)+' %',1],['Revenu estimé',g=>eurMonth(estRobux(g)),v=>cp(v)+' €/mois',1],['Âge',age,fmtAge,0],['Dernière mise à jour',g=>days(g.updated),agoD,0],['Joueurs max / serveur',g=>g.maxPlayers,n0,0],['Passes en vente',g=>g.passCount??null,n0,0],['Prix médian des passes (R$)',g=>g.passes&&g.passes.length?median(g.passes.map(p=>p[1])):null,n0,0],['Passe le plus cher (R$)',g=>g.passes&&g.passes.length?g.passes[0][1]:null,n0,0]];
  return page('Comparateur','Courbes superposées et chiffres clés. En vert-violet : la meilleure valeur.')+
  `<div class="tools">${chips}${gs.length<3?pick:''}</div>
  <div class="card" style="margin-bottom:20px">${head('bars','Évolution des joueurs',rel?'Base 100 au début de l’historique : on compare les évolutions, quelle que soit la taille du jeu.':'Nombre réel de joueurs en ligne.')}
@@ -368,6 +372,7 @@ function openG(id){const g=G.find(x=>x.id==id);if(!g)return;lastFocus=document.a
  <div><small>Visites</small><b>${cp(g.visits)}</b></div><div><small>Favoris</small><b>${cp(g.fav)}</b></div><div><small>Avis positifs</small><b>${a==null?'—':a.toFixed(0)+' %'}</b></div><div><small>Dernière mise à jour</small><b>${agoD(days(g.updated))}</b></div></div>
  <div class="cwrap"><div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px 8px;gap:8px;flex-wrap:wrap"><h4 style="padding:0">Évolution dans le temps</h4>${hasAp?`<div class="seg" id="ctabs" style="margin:0"><button data-m="ccu" class="${chartMode=='ccu'?'on':''}" onclick="setChartMode('ccu','${g.id}')">Joueurs</button><button data-m="ap" class="${chartMode=='ap'?'on':''}" onclick="setChartMode('ap','${g.id}')">Avis positifs</button></div>`:''}</div><div id="cbody">${chartHTML(g)}</div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px">${Object.entries(g.sorts).map(([k,v])=>`<span class="badge ac">${esc(L.sorts[k]||k)} · nº ${v}</span>`).join('')||'<span class="mut">Hors classements actuellement.</span>'}</div>
+ ${g.passes&&g.passes.length?`<div class="cwrap" style="padding:14px 16px"><h4 style="padding:0 0 6px">Passes de jeu · ${g.passCount} en vente</h4>${g.passes.slice(0,8).map(p=>`<div class="prow"><span>${esc(p[0])}</span><b>R$ ${n0(p[1])}</b></div>`).join('')}<div class="foot" style="margin-top:8px;padding-top:10px">Prix en Robux, du plus cher au moins cher. Les achats « produits » du jeu ne sont pas listés par Roblox.</div></div>`:''}
  <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/games/${g.placeId}">Ouvrir sur Roblox ${I('ext')}</a>${starBtn(g.id,1)}
  <button class="btn g ${cmpSet.includes(g.id)?'on':''}" id="cmpb" onclick="toggleCmp('${g.id}')">${I('bars')}<span class="lb">${cmpSet.includes(g.id)?'Dans la comparaison':'Comparer'}</span></button><button class="btn g" onclick="copyLink(this)">${I('link')}<span class="lb">Copier le lien</span></button></div>`;
  $('#modal').classList.add('on');hookChart();$('#cls').focus();pushState()}

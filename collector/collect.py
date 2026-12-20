@@ -16,6 +16,7 @@ from pathlib import Path
 SORTS = ["top-trending", "up-and-coming", "top-playing-now", "top-revisited", "fun-with-friends"]
 KEEP_DAYS_FULL = 14      # points toutes les heures gardés 14 jours
 KEEP_DAYS_MAX = 90       # puis 1 point/jour jusqu'à 90 jours
+PASS_TOP = 50           # prix des passes relevés pour les N jeux les plus joués
 TRACK_DAYS = 30          # un jeu sorti des classements reste suivi 30 jours (pour repérer les flops)
 UA = {"User-Agent": "RobloxTrends/1.0 (+analyse publique)"}
 
@@ -122,6 +123,25 @@ def main(out):
             "sorts": (l or {}).get("sorts", {}),
             "lastSeenInList": now if l else old.get("lastSeenInList", 0),
         }
+
+    # 4b) prix des passes de jeu (top PASS_TOP par joueurs) ; on garde l'ancien relevé si l'API échoue
+    top = set(sorted(games, key=lambda u: -games[u].get("ccu", 0))[:PASS_TOP])
+    for uid in games:
+        if uid not in top:
+            games[uid].pop("passes", None)
+            games[uid].pop("passCount", None)
+            continue
+        d = get(f"https://apis.roblox.com/game-passes/v1/universes/{uid}/game-passes?passView=Full&pageSize=100", retries=2)
+        if d is None:
+            old = previous.get(uid, {})
+            if old.get("passes") is not None:
+                games[uid]["passes"], games[uid]["passCount"] = old["passes"], old.get("passCount", len(old["passes"]))
+            continue
+        ps = sorted(([p.get("displayName") or p.get("name") or "?", p["price"]]
+                     for p in d.get("gamePasses", []) if p.get("isForSale") and p.get("price")),
+                    key=lambda x: -x[1])
+        games[uid]["passes"], games[uid]["passCount"] = ps[:15], len(ps)
+        time.sleep(0.15)
 
     # 5) compactage de l'historique (taille maîtrisée)
     for uid in list(history):
